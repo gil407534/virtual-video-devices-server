@@ -1,0 +1,37 @@
+[server]
+http_port = 8080
+ws_port = 8081
+
+[[inputs.usb_cameras]]
+device = "/dev/video0"
+id = "usb_0"
+resolution = [1280, 720]
+fps = 30
+
+[[inputs.zeromq]]
+endpoint = "tcp://*:5555"
+id = "zmq_yolo"
+protocol = "metadata"
+
+[[outputs.virtual_cameras]]
+device = "/dev/video20"
+id = "virtual_20"
+
+[[outputs.virtual_cameras]]
+device = "/dev/video21"
+id = "virtual_21"
+
+[[routes]]
+input = "usb_0"
+outputs = ["virtual_20"]
+transform = "none"
+
+[[routes]]
+input = "zmq_yolo"
+outputs = ["virtual_21"]
+transform = "none"
+
+[[publishing]]
+source = "usb_0"
+endpoint = "tcp://*:5557"
+format = "raw_rgb"

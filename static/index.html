@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Hub Administration</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📹 Camera Hub Administration</h1>
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+                <div id="connection-status" class="status-indicator">
+                    <span class="status-dot offline"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- System Status -->
+        <section class="card">
+            <h2>System Status</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Uptime</div>
+                    <div class="stat-value" id="stat-uptime">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Frames Processed</div>
+                    <div class="stat-value" id="stat-frames">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Active Sources</div>
+                    <div class="stat-value" id="stat-sources">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Active Cameras</div>
+                    <div class="stat-value" id="stat-cameras">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Active Routes</div>
+                    <div class="stat-value" id="stat-routes">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Processing Nodes</div>
+                    <div class="stat-value" id="stat-nodes">--</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout -->
+        <div class="main-grid">
+            <!-- Input Sources -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Input Sources</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table id="sources-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Device/Endpoint</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sources-tbody">
+                            <tr>
+                                <td colspan="4" class="empty-state">No input sources configured</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Virtual Cameras -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Virtual Cameras</h2>
+                    <button id="create-camera-btn" class="btn btn-primary">+ Create Camera</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="cameras-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Device</th>
+                                <th>Connected App</th>
+                                <th>FPS</th>
+                                <th>Frames</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cameras-tbody">
+                            <tr>
+                                <td colspan="6" class="empty-state">No virtual cameras created</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Processing Nodes -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Processing Nodes (Python/External)</h2>
+            </div>
+            <div class="table-wrapper">
+                <table id="nodes-table">
+                    <thead>
+                        <tr>
+                            <th>Node ID</th>
+                            <th>Type</th>
+                            <th>PID</th>
+                            <th>Mode</th>
+                            <th>Input</th>
+                            <th>Output</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nodes-tbody">
+                        <tr>
+                            <td colspan="7" class="empty-state">No processing nodes registered</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Routes Configuration -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Routing Configuration</h2>
+                <button id="create-route-btn" class="btn btn-primary">+ Add Route</button>
+            </div>
+            <div id="routes-list">
+                <div class="empty-state">No routes configured</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal: Create Camera -->
+    <div id="create-camera-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Virtual Camera</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="camera-id">Camera ID:</label>
+                    <input type="text" id="camera-id" placeholder="e.g., virtual_23">
+                </div>
+                <div class="form-group">
+                    <label for="camera-device">Device Path:</label>
+                    <input type="text" id="camera-device" placeholder="e.g., /dev/video23">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancel</button>
+                <button id="create-camera-submit" class="btn btn-primary">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Create Route -->
+    <div id="create-route-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Route</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="route-input">Input Source:</label>
+                    <select id="route-input">
+                        <option value="">-- Select Source --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Output Cameras:</label>
+                    <div id="route-outputs" class="checkbox-group">
+                        <div class="empty-state">No cameras available</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancel</button>
+                <button id="create-route-submit" class="btn btn-primary">Create Route</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/websocket.js"></script>
+    <script src="/static/js/components.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
